@@ -1,8 +1,8 @@
 name: Build and release KOJO
 on:
   push:
-    branches: [main]
-    paths: [VERSION]
+    branches: [main, 'build/**']
+    paths: [VERSION, '.github/workflows/release.yml']
   workflow_dispatch:
 
 permissions:
@@ -13,10 +13,10 @@ concurrency:
 
 jobs:
   prepare:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     outputs:
       tag: ${{ steps.version.outputs.tag }}
+      targets: ${{ steps.version.outputs.targets }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -26,6 +26,11 @@ jobs:
           tag=$(cat VERSION)
           [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            echo 'targets=["linux-64","linux-32","linux-arm64-v8a","linux-arm32-v5","linux-arm32-v6","linux-arm32-v7a","linux-mips32","linux-mips32le","linux-mips64","linux-mips64le","linux-ppc64le","linux-riscv64","linux-s390x","freebsd-64","freebsd-32","freebsd-arm64-v8a","freebsd-arm32-v7a","android-arm64-v8a"]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'targets=["linux-64","linux-arm64-v8a"]' >> "$GITHUB_OUTPUT"
+          fi
           bash -n install.sh
           bash -n scripts/xrayr
           bash tools/prepare-core.sh
@@ -51,7 +56,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [linux-64, linux-32, linux-arm64-v8a, linux-arm32-v5, linux-arm32-v6, linux-arm32-v7a, linux-mips32, linux-mips32le, linux-mips64, linux-mips64le, linux-ppc64le, linux-riscv64, linux-s390x, freebsd-64, freebsd-32, freebsd-arm64-v8a, freebsd-arm32-v7a, android-arm64-v8a]
+        target: ${{ fromJSON(needs.prepare.outputs.targets) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -73,6 +78,7 @@ jobs:
           retention-days: 3
 
   publish:
+    if: github.ref == 'refs/heads/main'
     needs: [prepare, build]
     runs-on: ubuntu-24.04
     permissions:
