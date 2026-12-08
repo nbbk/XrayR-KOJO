@@ -1,8 +1,20 @@
 # XrayR-KOJO
 
-自维护版 XrayR 一键安装与管理仓库。目前提供 `v0.9.4` 多架构 Release、中文数字管理菜单、配置备份、失败回滚与 SHA256 校验。
+自维护版 XrayR 一键安装与管理仓库。提供[多架构 Release](https://github.com/nbbk/XrayR-KOJO/releases/latest)、中文数字管理菜单、配置备份、失败回滚与 SHA256 校验。
 
-> XrayR 本体源自原开源项目。本仓库主要维护安装、更新、systemd 和管理脚本。请遵守原项目许可证并保留版权声明。
+> XrayR 本体源自原开源项目。本仓库维护 SSPanel 兼容补丁、源码构建、安装程序与管理脚本。请遵守原项目许可证并保留版权声明。
+
+## SSPanel-Metron 兼容版
+
+KOJO v0.9.5 基于上游 XrayR v0.9.4，对应程序版本为 `0.9.5-kojo`。面板省略 `version` 时，每个节点客户端只在首次遇到时提示一次，仍使用原有 `server` 格式并上报节点状态。明确返回低于 2021.11 的版本仍会收到原有提醒。无需修改面板或伪造版本号。
+
+```bash
+xrayr update v0.9.5
+xrayr version
+xrayr status
+```
+
+更新会短暂重启服务。回退可执行 `xrayr update v0.9.4`。查看[变更记录](docs/releases/v0.9.5.md)与[构建步骤](docs/RELEASE.md)。
 
 ## 使用条件
 
@@ -154,6 +166,8 @@ xrayr restore-firewall
 ```
 
 ## 发布新版本
+
+向 main 提交新的 `VERSION` 会触发源码构建、回归测试和自动发布。手动发布旧版归档时可用下列工具。
 
 Windows 发布工具使用 UTF-8 BOM 保存。把 ZIP 放入与版本同名的目录，例如：
 

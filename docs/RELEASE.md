@@ -1,4 +1,28 @@
-# XrayR-KOJO Release 发布说明
+# 从源码发布 XrayR-KOJO
+
+## 自动发布
+
+从 v0.9.5 起，`VERSION` 指定的是本仓库版本。上游 XrayR 固定在 v0.9.4，提交为 `944e8cd6a8376d6daa86e9e445b8afb8264c0b33`。兼容补丁及测试放在 `patches/`，上游 MPL-2.0 许可证保留在源码和二进制包内。
+
+1. 新建 `docs/releases/vX.Y.Z.md`，同时将 `VERSION` 更新为对应的新标签。
+2. 推送到 main 时，工作流先核对上游提交、应用补丁，并使用本地 HTTP 模拟面板执行测试。
+3. 全部 18 个目标编译成功后，工作流验证 ZIP 并生成 `SHA256SUMS.txt`。先上传草稿，再发布为 Latest。失败时检查 Actions 日志和现有草稿，不要重新使用已公开的标签。
+4. 发布后下载对应安装包，用 `sha256sum --ignore-missing -c SHA256SUMS.txt` 核验。Linux 用户可用 `xrayr update` 更新。
+
+## 本地构建
+
+在干净的 Linux 检出目录运行以下命令。需要 Bash、Git、Go 1.25、zip、unzip、file 和支持竞态检测的编译工具链。
+
+```bash
+bash tools/prepare-core.sh
+(cd core && go test -mod=readonly -race ./api/sspanel -run '^TestKOJO' -count=1 -v)
+bash tools/build-core.sh linux-64
+bash tools/build-core.sh linux-arm64-v8a
+```
+
+源码归档位于仓库根目录，安装包输出至 `dist/`。工作流使用同一份打过补丁的源码构建各架构。源码归档包含上游配套的 geoip.dat 和 geosite.dat，未额外更新规则库。生产环境如有自定义数据文件，请先备份。
+
+## 历史手动发布流程
 
 本仓库的安装脚本只从 `nbbk/XrayR-KOJO` 自己的 GitHub Releases 下载二进制，不再依赖已经停止维护的上游仓库。
 
@@ -82,7 +106,7 @@ xrayr config
 xrayr restart
 ```
 
-## 以后发布新版本
+## 手工上传已有安装包
 
 保持资产命名规则不变，例如：
 

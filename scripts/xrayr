@@ -90,7 +90,7 @@ show_version() {
         echo "KOJO Release: $(cat "${INSTALL_DIR}/.kojo-version")"
     fi
     if [[ -x "${INSTALL_DIR}/XrayR" ]]; then
-        "${INSTALL_DIR}/XrayR" -version 2>/dev/null || true
+        "${INSTALL_DIR}/XrayR" version
     else
         echo "XrayR 未安装。"
     fi
@@ -322,7 +322,7 @@ usage() {
   xrayr status                状态
   xrayr log                   实时日志
   xrayr config                编辑配置
-  xrayr update [版本]         更新，例如 xrayr update v0.9.4
+  xrayr update [版本]         更新，例如 xrayr update v0.9.5
   xrayr version               查看版本
   xrayr enable                设置开机自启
   xrayr disable               取消开机自启
