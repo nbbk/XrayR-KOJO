@@ -1,0 +1,33 @@
+--- a/api/sspanel/sspanel.go
++++ b/api/sspanel/sspanel.go
+@@ -42,6 +42,7 @@
+ 	LastReportOnline    map[int]int
+ 	access              sync.Mutex
+ 	version             string
++	legacyNotice        sync.Once
+ 	eTags               map[string]string
+ }
+ 
+@@ -188,14 +189,20 @@
+ 	}
+ 
+ 	// determine ssPanel version, if disable custom config or version < 2021.11, then use old api
+-	c.version = nodeInfoResponse.Version
++	c.version = strings.TrimSpace(nodeInfoResponse.Version)
+ 	var isExpired bool
+ 	if compareVersion(c.version, "2021.11") == -1 {
+ 		isExpired = true
+ 	}
+ 
+ 	if c.DisableCustomConfig || isExpired {
+-		if isExpired {
++		if c.version == "" {
++			// Metron omits version for legacy nodes. Keep the empty version
++			// for status reporting and avoid a warning on every poll.
++			c.legacyNotice.Do(func() {
++				log.Printf("SSPanel node %d (%s): no API version supplied, using legacy server format", c.NodeID, c.NodeType)
++			})
++		} else if isExpired {
+ 			log.Print("The panel version is expired, it is recommended to update immediately")
+ 		}
+ 
